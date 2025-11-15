@@ -1,0 +1,5 @@
+npm create vite@latest frontend -- --template react
+npm i tailwindcss @tailwindcss/vite
+Mở file vite.config.js (hay .ts)
+import tailwindcss from "@tailwindcss/vite"
+R thêm tailwindcss() vào plugins
