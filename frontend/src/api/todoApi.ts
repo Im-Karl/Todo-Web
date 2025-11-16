@@ -1,5 +1,6 @@
 // frontend/src/api/todoApi.ts
 import axios from 'axios';
+import axiosInstance from '../utils/axiosInstance';
 
 const API_URL = 'http://localhost:5000/api/todos';
 
@@ -20,30 +21,30 @@ export interface TodosPage {
 // 1. Service Phân trang (Infinite Query)
 export const getInfiniteTodos = async ({ pageParam = 0 }): Promise<TodosPage> => {
     // Truyền pageParam dưới dạng query string
-    const response = await axios.get(API_URL, { params: { pageParam } });
+    const response = await axiosInstance.get(API_URL, { params: { pageParam } });
     return response.data;
 };
 
 // 2. Service Tạo Todo mới
 export const createTodo = async (newTodo: { title: string, description: string }) => {
-    const response = await axios.post(API_URL, newTodo);
+    const response = await axiosInstance.post(API_URL, newTodo);
     return response.data;
 };
 
 // 3. Service Cập nhật Todo (SỬ DỤNG CHO useToggleTodo)
 export const updateTodo = async (todoId: string, updates: Partial<Todo>) => {
-    const response = await axios.put(`${API_URL}/${todoId}`, updates);
+    const response = await axiosInstance.put(`${API_URL}/${todoId}`, updates);
     return response.data;
 };
 
 // 4. Service Lấy chi tiết Todo
 export const getTodoById = async (id: string) => {
-    const response = await axios.get(`${API_URL}/${id}`);
+    const response = await axiosInstance.get(`${API_URL}/${id}`);
     return response.data;
 };
 
 // 5. Service Xóa Todo
 export const deleteTodo = async (todoId: string) => {
-    // Axios tự động xử lý request DELETE
-    await axios.delete(`${API_URL}/${todoId}`);
+    // axiosInstance tự động xử lý request DELETE
+    await axiosInstance.delete(`${API_URL}/${todoId}`);
 };
