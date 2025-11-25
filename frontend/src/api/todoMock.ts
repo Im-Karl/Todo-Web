@@ -1,4 +1,3 @@
-// frontend/src/api/todoMock.ts
 
 export interface Todo {
     _id: string;

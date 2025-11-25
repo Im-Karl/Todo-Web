@@ -12,17 +12,15 @@ const port = process.env.PORT || 5000;
 const mongoUri = process.env.MONGO_URI || '';
 
 
-app.use(cors({
-    origin: 'http://localhost:5173'
-}));
+app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
 
 mongoose.connect(mongoUri)
     .then(() => console.log("MongoDB connected successfully"))
     .catch(err => console.error("MongoDB connection error: ", err));
 
-app.use('/api/todos', todoRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/todos', todoRoutes);
 
 app.get("/", (req,res) => res.send('Todo API is running!'));
 

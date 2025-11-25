@@ -1,5 +1,9 @@
 import mongoose, {Document, Schema} from  "mongoose";
-import { title } from "process";
+
+export interface ISubtask extends Document {
+    name: string;
+    isCompleted: boolean;
+}
 
 export interface ITodo extends Document {
     title: string;
@@ -7,7 +11,13 @@ export interface ITodo extends Document {
     isCompleted: boolean;
     createdAt: Date;
     user: mongoose.Schema.Types.ObjectId;
+    subtasks?: ISubtask[];
 }
+
+const SubtaskSchema: Schema = new Schema({
+    name: { type: String, required: true },
+    isCompleted: { type: Boolean, default: false } 
+});
 
 const TodoSchema: Schema = new Schema({
     title: {type: String, require: true, trim: true},
@@ -17,8 +27,9 @@ const TodoSchema: Schema = new Schema({
     user: { 
         type: mongoose.Schema.Types.ObjectId, 
         required: true, 
-        ref: 'User' // <-- Liên kết (reference) tới User Model
+        ref: 'User' 
     },
+    subtasks: [SubtaskSchema],
 });
 
 export default mongoose.model<ITodo>('Todo', TodoSchema);

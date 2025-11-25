@@ -3,6 +3,12 @@ import Todo, { ITodo } from '../models/Todo';
 import { protect } from '../middleware/authMiddleware'; 
 import mongoose from 'mongoose';
 
+type CreateTodoDto = {
+  title: string;
+  description?: string;
+  subtasks?: { name: string }[];
+};
+
 interface AuthRequest<P = {}, ResBody = any, ReqBody = any, ReqQuery = any>
     extends Request<P, ResBody, ReqBody, ReqQuery> {
     user?: { _id: mongoose.Types.ObjectId };
@@ -31,12 +37,12 @@ router.get("/", protect, async (req: AuthRequest, res: Response) => {
     }
 });
 
-router.post("/", protect, async (req: AuthRequest<{},{},ITodo>, res: Response) => {
-    const {title, description} = req.body;
+router.post("/", protect, async (req: AuthRequest<{},{}, CreateTodoDto>, res: Response) => {
+    const newTodoData = req.body;
     const userId = req.user!._id; 
     
     try {
-        const newTodo = new Todo({ title, description, user: userId }); // GÁN USER ID
+        const newTodo = new Todo({ ...newTodoData, user: userId }); 
         const savedTodo = await newTodo.save();
         res.status(201).json(savedTodo);
     } catch (error) {
@@ -86,5 +92,35 @@ router.delete('/:id', protect, async (req: AuthRequest<{ id: string }>, res: Res
         res.status(500).json({ message: 'Error deleting todo' });
     }
 });
+
+router.put('/:todoId/subtasks/:subtaskId', protect, async (req: AuthRequest<{ todoId: string, subtaskId: string }>, res: Response) => {
+    const userId = req.user!._id;
+    const { todoId, subtaskId } = req.params;
+    const { isCompleted } = req.body;
+
+    try {
+        // Tìm Todo và subtask bên trong Todo
+        const todo = await Todo.findOne({ _id: todoId, user: userId });
+
+        if (!todo) {
+            return res.status(404).json({ message: 'Todo not found or not owned by user' });
+        }
+
+        const subtask = todo.subtasks?.find(sub => sub.id === subtaskId);
+
+        if (!subtask) {
+            return res.status(404).json({ message: 'Subtask not found' });
+        }
+
+        subtask.isCompleted = isCompleted;
+
+        await todo.save(); 
+
+        res.status(200).json(todo); 
+    } catch (error) {
+        res.status(500).json({ message: 'Error updating subtask' });
+    }
+});
+
 
 export default router;

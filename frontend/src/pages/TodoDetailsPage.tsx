@@ -1,25 +1,32 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useGetTodoDetails, useDeleteTodo } from '../hooks/useTodos';
+import { useGetTodoDetails, useDeleteTodo, useToggleSubtask } from '../hooks/useTodos';
+import type { Todo,Subtask } from '../api/todoApi';
 
 
 const TodoDetailsPage: React.FC = () => {
-    //Lấy tham số động id từ URL ( ví dụ: todo/1)
     const {id} = useParams<{id: string}>()
 
-    // Sử dụng useNavigate để điều hướng
     const navigate = useNavigate();
 
-    // Sử dụng hook lấy chi tiết (dùng id làm dependency)
     const { data: todo, isPending, isError} = useGetTodoDetails(id);
     const deleteMutation = useDeleteTodo();
+    const toggleSubtaskMutation = useToggleSubtask();
+
+    const handleToggleSubtask = (subtask: Subtask) => {
+        if (!todo || !subtask._id) return;
+        
+        toggleSubtaskMutation.mutate({
+            todoId: todo._id,
+            subtaskId: subtask._id,
+            isCompleted: subtask.isCompleted 
+        });
+    };
 
     const handleDelete = () => {
         if(window.confirm("Bạn có chắc chắn muốn xoá Todo này không?")){
-            // Gọi mutation để xoá
             deleteMutation.mutate(id!, {
                 onSuccess: () => {
-                    // navigate('/') đã được xử lý trong useDeleteTodo Hook (Giai đoạn 2.B)
                 },
             });
         }
@@ -27,7 +34,6 @@ const TodoDetailsPage: React.FC = () => {
 
     if(isPending) return <div className='text-center p-10 text-gray-600'>Đang tải chi tiết Todo...</div>;
 
-    // Xử lý khi không tìm thấy Todo
 
     if(isError || !todo) return (
         <div className="text-center p-10 bg-red-100 text-red-700 rounded-lg">
@@ -41,7 +47,6 @@ const TodoDetailsPage: React.FC = () => {
         </div>
     );
 
-    // --- Hiển thị Chi tiết Todo (sử dụng Tailwind) ---
     return (
         <div className="bg-white p-8 rounded-xl shadow-2xl border border-gray-100">
             <h1 className="text-3xl font-extrabold text-gray-800 mb-4">{todo.title}</h1>
@@ -61,7 +66,34 @@ const TodoDetailsPage: React.FC = () => {
                 </span>
             </div>
 
-            <div className="flex space-x-4">
+            {todo.subtasks && todo.subtasks.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-gray-200">
+                    <h3 className="text-xl font-bold mb-3 text-gray-700">Công việc phụ ({todo.subtasks.length})</h3>
+                    <ul className="space-y-3">
+                        {todo.subtasks.map((subtask: Subtask, index: number) => ( 
+                            <li 
+                                key={subtask._id || index} 
+                                onClick={() => handleToggleSubtask(subtask)}
+                                className={`flex items-center p-3 rounded-lg border shadow-sm transition duration-100 cursor-pointer ${
+                                    subtask.isCompleted ? 'bg-green-50 border-green-300' : 'bg-white border-gray-200 hover:shadow-md'
+                                }`}
+                            >
+                                <span className={`mr-4 w-5 h-5 flex items-center justify-center rounded-full border-2 ${subtask.isCompleted ? 'bg-green-500 border-green-500' : 'border-gray-400'}`}>
+                                    {subtask.isCompleted && <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>}
+                                </span>
+                                <span className={`${subtask.isCompleted ? 'line-through text-gray-500' : 'text-gray-800'}`}>
+                                    {subtask.name}
+                                </span>
+                                {toggleSubtaskMutation.isPending && toggleSubtaskMutation.variables?.subtaskId === subtask._id && (
+                                    <span className="ml-4 text-xs text-yellow-600"> Đang lưu...</span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            <div className="flex space-x-4 mt-8">
                 <button 
                     onClick={handleDelete}
                     disabled={deleteMutation.isPending}

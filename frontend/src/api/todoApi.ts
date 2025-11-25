@@ -1,8 +1,15 @@
-// frontend/src/api/todoApi.ts
 import axios from 'axios';
 import axiosInstance from '../utils/axiosInstance';
+import type { MutateOptions } from '@tanstack/react-query';
+import type { AuthData, AuthResponse } from './authApi';
 
 const API_URL = 'http://localhost:5000/api/todos';
+
+export interface Subtask { 
+    _id?: string; 
+    name: string;
+    isCompleted: boolean;
+}
 
 export interface Todo {
     _id: string;
@@ -10,41 +17,47 @@ export interface Todo {
     description: string;
     isCompleted: boolean;
     createdAt: string; 
+    subtasks?: Subtask[];
 }
 
-// Kiểu dữ liệu chính xác cho Infinite Query (phải khớp với server)
 export interface TodosPage {
     data: Todo[];
     nextCursor: number | undefined;
 }
 
-// 1. Service Phân trang (Infinite Query)
 export const getInfiniteTodos = async ({ pageParam = 0 }): Promise<TodosPage> => {
-    // Truyền pageParam dưới dạng query string
     const response = await axiosInstance.get(API_URL, { params: { pageParam } });
     return response.data;
 };
 
-// 2. Service Tạo Todo mới
-export const createTodo = async (newTodo: { title: string, description: string }) => {
+export const createTodo = async (newTodo: { title: string, description?: string, subtasks?: { name: string }[], }) => {
     const response = await axiosInstance.post(API_URL, newTodo);
     return response.data;
 };
 
-// 3. Service Cập nhật Todo (SỬ DỤNG CHO useToggleTodo)
+
 export const updateTodo = async (todoId: string, updates: Partial<Todo>) => {
     const response = await axiosInstance.put(`${API_URL}/${todoId}`, updates);
     return response.data;
 };
 
-// 4. Service Lấy chi tiết Todo
 export const getTodoById = async (id: string) => {
     const response = await axiosInstance.get(`${API_URL}/${id}`);
     return response.data;
 };
 
-// 5. Service Xóa Todo
 export const deleteTodo = async (todoId: string) => {
-    // axiosInstance tự động xử lý request DELETE
     await axiosInstance.delete(`${API_URL}/${todoId}`);
+};
+
+export const updateSubtask = async (
+    todoId: string, 
+    subtaskId: string, 
+    updates: { isCompleted: boolean }
+) => {
+    const response = await axiosInstance.put(
+        `${API_URL}/${todoId}/subtasks/${subtaskId}`,
+        updates
+    );
+    return response.data;
 };

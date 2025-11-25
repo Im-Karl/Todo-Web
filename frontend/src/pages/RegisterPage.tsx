@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { useAuth } from '../hooks/useAuth';
 import { Navigate, NavLink, useNavigate } from 'react-router-dom';
 
-// 1. Định nghĩa Schema Validation
 const registerSchema = z.object({
     username: z.string().min(3, "Tên người dùng phải có ít nhất 3 ký tự."),
     email: z.string().email("Email không hợp lệ."),
@@ -13,12 +12,11 @@ const registerSchema = z.object({
     confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
     message: "Mật khẩu xác nhận không khớp.",
-    path: ["confirmPassword"], // Gắn lỗi vào trường confirmPassword
+    path: ["confirmPassword"],
 });
 type RegisterFormInput = z.infer<typeof registerSchema>;
 
 const RegisterPage: React.FC = () => {
-    // Lấy isAuthenticated và user
     const { register: authRegister, error, isLoading, isAuthenticated } = useAuth();
     const navigate = useNavigate();
     
@@ -26,7 +24,6 @@ const RegisterPage: React.FC = () => {
         resolver: zodResolver(registerSchema),
     });
 
-    // 🛑 KIỂM TRA ĐIỀU KIỆN 1: Nếu đã đăng nhập, chuyển hướng ngay lập tức
     if (isAuthenticated) {
         return <Navigate to="/" replace />;
     }
@@ -34,7 +31,7 @@ const RegisterPage: React.FC = () => {
     const onSubmit = (data: RegisterFormInput) => {
         authRegister(data, {
             onSuccess: () => {
-                navigate('/', { replace: true }); // <-- CHUYỂN HƯỚNG SAU KHI THÀNH CÔNG
+                navigate('/', { replace: true }); 
             },
             onError: (err: Error) => { 
                 console.error("Lỗi đăng ký:", err.message);
@@ -47,7 +44,6 @@ const RegisterPage: React.FC = () => {
             <div className="w-full max-w-lg bg-white p-8 rounded-xl shadow-2xl border border-gray-100">
                 <h2 className="text-3xl font-extrabold text-gray-900 text-center mb-6">Đăng ký tài khoản</h2>
 
-                {/* Hiển thị lỗi từ Context (Lỗi server/API) */}
                 {error && (
                     <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
                         <span className="block sm:inline">Lỗi: {error.message || "Đăng ký thất bại."}</span>
@@ -56,7 +52,6 @@ const RegisterPage: React.FC = () => {
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                     
-                    {/* ... (Các trường input giữ nguyên) */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Tên người dùng</label>
                         <input

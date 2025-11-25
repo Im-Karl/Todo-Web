@@ -9,7 +9,7 @@ const Header: React.FC = () => {
 
     const handleLogout = () => {
         logout();
-        navigate('/login'); // Điều hướng sau khi logout thành công
+        navigate('/login'); 
     }
     return (
         <header className='bg-gray-800 shadow-lg sticky top-0 z-10 h-10'>
@@ -33,8 +33,6 @@ const Header: React.FC = () => {
                     ) : (
                         <NavLink to="/login" className="...">Login</NavLink>
                     )}
-                    {/* Thêm link cho tính năng "Tải thêm" nâng cao sau */}
-                    {/* <NavLink to="/advanced" className="...">Advanced</NavLink> */}
                 </div>
             </nav>
         </header>

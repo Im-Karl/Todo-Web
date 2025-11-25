@@ -3,14 +3,13 @@
 import React, { useState } from 'react';
 import type { ReactNode } from 'react';
 import * as authApi from '../api/authApi';
-import { useMutation, useQueryClient } from '@tanstack/react-query'; // <-- THÊM MutateOptions
+import { useMutation, useQueryClient } from '@tanstack/react-query'; 
 import type { MutateOptions } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import type { UserInfo, AuthContextType } from '../context/AuthContext';
 import type { AuthData, AuthResponse } from '../api/authApi';
 
-// Định nghĩa lại kiểu cho options ở đây để sử dụng trong triển khai
 type AuthMutationOptions = MutateOptions<AuthResponse, Error, AuthData & { username?: string }, unknown>;
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -20,7 +19,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
 
     const queryClient = useQueryClient();
-    // const navigate = useNavigate();
 
     const saveUserInfo = (data: UserInfo) => {
         localStorage.setItem("userInfo", JSON.stringify(data));
